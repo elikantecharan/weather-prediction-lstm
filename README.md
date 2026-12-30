@@ -6,66 +6,124 @@
 [![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Backend-Flask-black.svg)](https://flask.palletsprojects.com/)
 
-A Deep Learning time-series weather forecasting application using **Long Short-Term Memory (LSTM)** neural networks, developed as a Major Project in the **Department of Artificial Intelligence & Machine Learning** at **J.B Institute of Engineering & Technology** (2025–2026).
+A time-series weather forecasting application built around **Long Short-Term Memory (LSTM)** neural networks, developed as a Major Project in the **Department of Artificial Intelligence & Machine Learning** at **J.B Institute of Engineering & Technology** (2025–2026).
 
 ---
 
-## 👥 Major Project Team & Mentors
-- **Team Members**:
-  - **E. CHARAN** (`22671A7312`)
-  - M. VISHNUVARDHAN (`22671A7333`)
-  - P. VIGNESH GOUD (`22671A7341`)
-  - M. TRISHA (`22671A7336`)
-- **Guide & Mentor**: Mr. Md. Mahebub Ali (*Assistant Professor*)
-- **Head of Department**: Dr. Gurrampally Kumar (*Associate Professor & HOD*)
-- **Institution**: J.B Institute of Engineering & Technology (UGC Autonomous), Hyderabad
+## Major Project Team & Mentors
+
+- **Team Members:**
+  - **E. Charan** (`22671A7312`)
+  - M. Vishnuvardhan (`22671A7333`)
+  - P. Vignesh Goud (`22671A7341`)
+  - M. Trisha (`22671A7336`)
+- **Guide & Mentor:** Mr. Md. Mahebub Ali (*Assistant Professor*)
+- **Head of Department:** Dr. Gurrampally Kumar (*Associate Professor & HOD*)
+- **Institution:** J.B Institute of Engineering & Technology (UGC Autonomous), Hyderabad
 
 ---
 
-## 🌟 Key System Features
-- **Deep Learning LSTM Topology**: Stacked LSTM architecture (`LSTM 64 -> Dropout 0.2 -> LSTM 32 -> Dense 16 -> Dense 5`) with sequence windows (`SEQ_LEN = 3`).
-- **Multi-Feature Time-Series Data**: Normalizes and predicts 5 key parameters simultaneously:
-  1. Temperature (°C)
-  2. Humidity (%)
-  3. Wind Speed (km/h)
-  4. Atmospheric Pressure (hPa)
-  5. Precipitation (mm)
-- **Interactive Web Interface**: Sky/slate modern dashboard with Chart.js visualization, 1-Day, 3-Day, and 7-Day forecasting, and fallback simulation mode.
-- **RESTful Flask Backend API**: `POST /predict` accepts user atmospheric parameters and returns multi-day time-series forecasts and rain probability.
+## Key Features
+
+- **Keras/TensorFlow LSTM Training Pipeline (`train_model.py`):** Stacked LSTM architecture (`LSTM(64) -> Dropout(0.2) -> LSTM(32) -> Dropout(0.2) -> Dense(16, relu) -> Dense(5)`) with `SEQ_LEN = 3` and `MinMaxScaler` across 5 target columns (`tempC`, `humidity`, `windspeedKmph`, `pressure`, `precipMM`).
+- **Lightweight CLI Evaluation (`main.py` & `src/lstm_model.py`):** Quick temperature-only sequence evaluation script computing MAE and RMSE from `data/weather_data.csv` using `LSTMWeatherPredictor` (simulated recursive weights for fast testing without TensorFlow).
+- **Flask REST API (`app.py`):** Serves predictions from saved `weather_lstm.h5` and `scaler.pkl` artifacts when present, with an automatic analytical fallback simulation if model files are absent.
+- **Interactive Web Dashboard (`index.html`, `style.css`, `scripts.js`):** Modern UI with Chart.js visualization, multi-day forecasting, and client-side fallback mode.
 
 ---
 
-## 🛠️ Project Structure
-```
+## Project Structure
+
+```text
 weather-prediction-lstm/
-├── app.py                 # Flask RESTful API backend server
-├── train_model.py         # Keras/TensorFlow LSTM model training pipeline
+├── app.py                 # Flask REST API server (/health, /predict)
+├── train_model.py         # Keras/TensorFlow multi-feature LSTM training pipeline
+├── main.py                # CLI evaluation script using src/lstm_model.py
+├── src/
+│   └── lstm_model.py      # Custom MinMaxScaler and lightweight LSTMWeatherPredictor
 ├── data/
 │   └── weather_data.csv   # Historical time-series weather dataset
 ├── index.html             # Frontend web dashboard layout
-├── style.css              # Sky/slate modern UI styling
-├── scripts.js             # Frontend API client, fallback engine & Chart.js renderer
+├── style.css              # Modern UI styling
+├── scripts.js             # Frontend API client, fallback logic, and Chart.js renderer
+├── requirements.txt       # Python dependencies
 └── README.md              # Project documentation
 ```
 
 ---
 
-## 🚀 Live Demo & Quick Start
+## Live Demo & Quick Start
 
-- **Live Web App**: [https://elikantecharan.github.io/weather-prediction-lstm/](https://elikantecharan.github.io/weather-prediction-lstm/)
+- **Live Web App:** [https://elikantecharan.github.io/weather-prediction-lstm/](https://elikantecharan.github.io/weather-prediction-lstm/)
 
-### 1. Run Backend Server (Optional):
+### 1. Install Python Dependencies
+
 ```bash
-pip install flask flask-cors pandas numpy scikit-learn tensorflow
+git clone https://github.com/elikantecharan/weather-prediction-lstm.git
+cd weather-prediction-lstm
+pip install -r requirements.txt
+```
+
+### 2. Run the CLI Evaluation Script
+
+```bash
+python main.py
+```
+
+### 3. Train the Keras LSTM Model (Optional)
+
+Requires a CSV containing `tempC`, `humidity`, `windspeedKmph`, `pressure`, and `precipMM` columns:
+
+```bash
+python train_model.py
+```
+
+This generates `weather_lstm.h5` and `scaler.pkl` for use by `app.py`.
+
+### 4. Start the Flask Backend Server
+
+```bash
 python app.py
 ```
 
-### 2. Run Local Frontend:
-Open `index.html` in your browser!
+Runs on `http://127.0.0.1:5000`. Open `index.html` in a browser to use the dashboard.
 
 ---
 
-## 📊 System Evaluation Metrics
-- **Mean Squared Error (MSE)**
-- **Root Mean Squared Error (RMSE)**
-- **Mean Absolute Error (MAE)**
+## API Reference
+
+### `GET /health`
+
+Returns server status and whether a trained model file is loaded.
+
+```json
+{
+  "status": "ok",
+  "model_loaded": false
+}
+```
+
+### `POST /predict`
+
+**Request body (JSON, all fields optional with defaults):**
+
+```json
+{
+  "temperature": 25,
+  "humidity": 60,
+  "wind_speed": 15,
+  "pressure": 1013,
+  "precipitation": 0,
+  "forecast_days": 3
+}
+```
+
+**Response fields:** `predicted_temperature`, `predicted_humidity`, `rain_probability`, `wind_speed_forecast`, `condition_label`, `condition_icon`, `confidence`, and `series` (`temperature`, `humidity`, `windSpeed`).
+
+---
+
+## Evaluation Metrics
+
+- **Mean Squared Error (MSE)** — training loss in `train_model.py`
+- **Mean Absolute Error (MAE)** — reported by `main.py`
+- **Root Mean Squared Error (RMSE)** — reported by `main.py`

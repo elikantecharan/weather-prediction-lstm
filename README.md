@@ -9,6 +9,9 @@
 
 A time-series weather forecasting application built around **Long Short-Term Memory (LSTM)** neural networks, developed as a Major Project in the **Department of Artificial Intelligence & Machine Learning** at **J.B Institute of Engineering & Technology** (2025–2026).
 
+
+![Weather Forecasting Dashboard Screenshot](docs/screenshot.png)
+
 ---
 
 ## Major Project Team & Mentors

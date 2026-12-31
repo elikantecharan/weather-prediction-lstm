@@ -20,12 +20,16 @@
             <a href="https://github.com/elikantecharan/weather-prediction-lstm" target="_blank">GitHub Repo</a>
             <a href="https://elikantecharan.github.io/portfolio/" target="_blank">Developer Portfolio</a>
         </div>
-        <div class="nav-status">
-            <span class="status-dot"></span> Online
+        <div class="nav-status" id="navStatus">
+            <span class="status-dot demo" id="statusDot"></span> <span id="statusText">Demo Mode</span>
         </div>
     </nav>
 
     <div class="app-shell">
+        <div class="demo-banner" id="demoBanner" role="status">
+            <strong>Demo mode: simulated data.</strong> No trained LSTM backend is connected on this static page, so displayed forecasts are simulated examples rather than real model predictions.
+        </div>
+
         <!-- HEADER -->
         <header class="page-header">
             <div class="header-inner">
@@ -182,8 +186,8 @@
                             <div class="rc-label">Condition Prediction</div>
                             <div class="rc-value" id="res-condition">Sunny</div>
                             <div class="confidence-bar-wrap">
-                                <div class="confidence-bar" id="confidenceBar" style="width: 93%;"></div>
-                                <span id="confidenceLabel">93% confidence</span>
+                                <div class="confidence-bar" id="confidenceBar" style="width: 100%;"></div>
+                                <span id="confidenceLabel">Simulated demo output</span>
                             </div>
                         </div>
                     </div>

@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Render initial charts
+    updateModeBanner('fallback_simulation', 'No trained LSTM backend is connected on this static page, so displayed forecasts are simulated examples rather than real model predictions.');
     initCharts(1, [28.9], [60], [18.5]);
 });
 
@@ -62,6 +63,7 @@ async function handlePredict() {
     } catch (e) {
         console.warn('Backend offline — using analytical simulation data.', e);
         const simulated = simulatePrediction(data);
+        simulated.mode = 'fallback_simulation';
         displayResults(simulated, data);
         updateCharts(simulated, data);
     } finally {
@@ -135,9 +137,33 @@ function simulatePrediction(data) {
     };
 }
 
+function updateModeBanner(mode, detail) {
+    const banner = $('demoBanner');
+    const statusDot = $('statusDot');
+    const statusText = $('statusText');
+    const isLive = mode === 'lstm_model';
+
+    if (banner) {
+        banner.className = isLive ? 'demo-banner live' : 'demo-banner';
+        banner.innerHTML = isLive
+            ? '<strong>Live LSTM model active.</strong> Forecasts are served from the trained Flask backend.'
+            : `<strong>Demo mode: simulated data.</strong> ${detail || 'Running in fallback simulation mode because no trained LSTM model is loaded.'}`;
+    }
+    if (statusDot) statusDot.className = isLive ? 'status-dot live' : 'status-dot demo';
+    if (statusText) statusText.textContent = isLive ? 'Live Model' : 'Demo Mode';
+}
+
 function displayResults(res, inputData) {
     const label = inputData.forecast_days === 1 ? 'Next Day' : `${inputData.forecast_days}-Day`;
-    $('forecastBadge').textContent = label;
+    const isLive = res.mode === 'lstm_model';
+    updateModeBanner(
+        isLive ? 'lstm_model' : 'fallback_simulation',
+        res.mode === 'fallback_simulation'
+            ? 'Backend connected in fallback simulation mode (no trained weather_lstm.h5 loaded), so numbers are simulated.'
+            : 'No trained LSTM backend is connected, so displayed forecasts are simulated examples rather than real model predictions.'
+    );
+
+    $('forecastBadge').textContent = isLive ? label : `${label} (Simulated)`;
     $('chartBadge').textContent = `${label} · ${inputData.location}`;
 
     $('res-temp').textContent = res.predicted_temperature ?? '—';
@@ -148,8 +174,8 @@ function displayResults(res, inputData) {
     if (res.condition_icon) $('res-condition-icon').textContent = res.condition_icon;
 
     const conf = res.confidence || 90;
-    $('confidenceBar').style.width = `${conf}%`;
-    $('confidenceLabel').textContent = `${conf}% model confidence`;
+    $('confidenceBar').style.width = `${isLive ? conf : 100}%`;
+    $('confidenceLabel').textContent = isLive ? `${conf}% model confidence` : 'Simulated demo output';
 }
 
 function updateCharts(res, inputData) {

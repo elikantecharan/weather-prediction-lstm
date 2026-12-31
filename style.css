@@ -443,3 +443,29 @@ canvas { max-height: 160px; }
   .main-grid { grid-template-columns: 1fr; }
   .results-cards { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Demo mode banner */
+.demo-banner {
+    margin-bottom: 1rem;
+    padding: 0.8rem 1.1rem;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #92400e;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.demo-banner.live {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.5);
+    color: #065f46;
+}
+
+.status-dot.demo {
+    background: #f59e0b;
+}
+
+.status-dot.live {
+    background: #10b981;
+}
